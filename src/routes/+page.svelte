@@ -1,4 +1,5 @@
 <script lang="ts">
+	import GridBackground from '$lib/components/GridBackground.svelte';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
 	import { anyId } from 'promptparse/generate';
@@ -225,16 +226,17 @@
 </svelte:head>
 
 <main
-	class="flex min-h-screen items-center justify-center bg-zinc-50 p-4 text-zinc-900 transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100"
+	class="relative flex min-h-screen items-center justify-center overflow-hidden bg-zinc-50 p-4 text-zinc-900 transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100"
 >
+	<GridBackground />
 	<div
-		class="w-full max-w-md rounded-xl border border-zinc-300 bg-white shadow-sm transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900"
+		class="relative z-10 w-full max-w-md rounded-xl border border-zinc-300 bg-white shadow-sm transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900"
 	>
 		<div class="space-y-6 p-6">
 			<header class="flex items-center justify-between">
 				<div class="flex items-center gap-2">
 					<Wallet class="text-lg" aria-hidden="true" />
-					<h1 class="text-lg font-semibold tracking-tight uppercase">Half & Half</h1>
+					<h1 class="text-lg font-semibold tracking-tight uppercase" lang="en">Half & Half</h1>
 					<span
 						class="rounded-full border border-zinc-300 px-2 py-0.5 text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
 					>
@@ -258,7 +260,8 @@
 			<!-- Amount -->
 			<div class="space-y-2">
 				<label for="amount" class="text-sm text-zinc-600 dark:text-zinc-300">
-					Amount <span class="text-xs text-zinc-600 dark:text-zinc-400">(จำนวนเงิน)</span>
+					<span lang="en">Amount</span>
+					<span class="text-xs text-zinc-600 dark:text-zinc-400">(จำนวนเงิน)</span>
 				</label>
 				<input
 					id="amount"
@@ -267,7 +270,9 @@
 					pattern="[0-9]*"
 					value={amountStr}
 					oninput={(e) => {
-						amountStr = e.currentTarget.value.replace(/\D/g, '');
+						const input = e.currentTarget;
+						amountStr = input.value.replace(/\D/g, '');
+						input.value = amountStr;
 					}}
 					class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:bg-zinc-800"
 					aria-label="Amount in Thai Baht"
@@ -280,7 +285,7 @@
 			<!-- People -->
 			<div class="space-y-2">
 				<label for="people" class="text-sm text-zinc-600 dark:text-zinc-300">
-					Number of People
+					<span lang="en">Number of People</span>
 					<span class="text-xs text-zinc-600 dark:text-zinc-400">(จำนวนคน)</span>
 				</label>
 				<input
@@ -290,7 +295,9 @@
 					pattern="[0-9]*"
 					value={personStr}
 					oninput={(e) => {
-						personStr = e.currentTarget.value.replace(/\D/g, '');
+						const input = e.currentTarget;
+						personStr = input.value.replace(/\D/g, '');
+						input.value = personStr;
 					}}
 					class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:bg-zinc-800"
 					aria-label="Number of people"
@@ -302,7 +309,9 @@
 
 			<!-- Phone -->
 			<div class="space-y-2">
-				<label for="phone" class="text-sm text-zinc-600 dark:text-zinc-300">PromptPay Phone</label>
+				<label for="phone" class="text-sm text-zinc-600 dark:text-zinc-300"
+					><span lang="en">PromptPay Phone</span></label
+				>
 				<div class="flex justify-between text-xs">
 					<span id="phone-help" class="text-zinc-600 dark:text-zinc-400"
 						>(ใส่เบอร์โทรศัพท์ 10 หลัก ขึ้นต้นด้วย 0)</span
@@ -319,7 +328,9 @@
 					maxlength={10}
 					value={target}
 					oninput={(e) => {
-						target = e.currentTarget.value.replace(/\D/g, '').slice(0, 10);
+						const input = e.currentTarget;
+						target = input.value.replace(/\D/g, '').slice(0, 10);
+						input.value = target;
 					}}
 					placeholder="08xxxxxxxx"
 					class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:bg-zinc-800"
@@ -334,7 +345,8 @@
 					aria-live="polite"
 				>
 					<p class="text-xs tracking-wide text-zinc-500 uppercase dark:text-zinc-300">
-						Amount per person <span class="text-zinc-600 dark:text-zinc-400">(จำนวนเงินต่อคน)</span>
+						<span lang="en">Amount per person</span>
+						<span class="text-zinc-600 dark:text-zinc-400">(จำนวนเงินต่อคน)</span>
 					</p>
 					<p class="text-2xl font-bold">฿{amountPerPerson.toFixed(2)}</p>
 
@@ -378,7 +390,7 @@
 			{/if}
 
 			<footer>
-				<p class="text-center text-xs text-zinc-500">netpramad © 2025 All rights reserved</p>
+				<p class="text-center text-xs text-zinc-500">netpramad &copy; 2025 All rights reserved</p>
 			</footer>
 		</div>
 	</div>

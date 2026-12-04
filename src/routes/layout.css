@@ -2,7 +2,12 @@
 @plugin '@tailwindcss/forms';
 @custom-variant dark (&:where(.dark, .dark *));
 :root {
-	font-family: 'JetBrains Mono', system-ui, sans-serif;
+	font-family: 'Noto Sans Thai', system-ui, sans-serif;
+}
+
+/* Thai needs taller line boxes: tone marks and below-vowels clip at 1.33 */
+.text-xs {
+	line-height: 1.6;
 }
 
 /* global.css */
