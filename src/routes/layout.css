@@ -5,6 +5,17 @@
 	font-family: 'Noto Sans Thai', system-ui, sans-serif;
 }
 
+/* Keep overscroll/rubber-band area in sync with theme instead of white. */
+html {
+	background-color: #fafafa;
+	color-scheme: light;
+}
+
+html.dark {
+	background-color: #09090b;
+	color-scheme: dark;
+}
+
 /* Thai needs taller line boxes: tone marks and below-vowels clip at 1.33 */
 .text-xs {
 	line-height: 1.6;
