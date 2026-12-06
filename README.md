@@ -27,14 +27,14 @@
 
 **Half & Half | PromptPay** is a small, client-side web application built with SvelteKit. You enter a total amount, the number of people, and a Thai mobile number; the app divides the total evenly (rounded to two decimal places) and renders a PromptPay QR Code that can be scanned to pay that amount.
 
-The QR payload is generated in the browser using [`promptparse`](https://www.npmjs.com/package/promptparse) (MSISDN / mobile-number PromptPay) and rendered as an SVG via [`uqr`](https://www.npmjs.com/package/uqr). No backend is involved: every calculation and QR generation happens locally in the browser, and inputs are remembered in `localStorage`.
+The QR payload is generated in the browser using [`tool-promptpay`](https://www.npmjs.com/package/tool-promptpay) (PromptPay AnyID / mobile-number PromptPay) and rendered into a QR image with [`qrcode`](https://www.npmjs.com/package/qrcode) (PNG data URL for display, SVG for download). No backend is involved: every calculation and QR generation happens locally in the browser, and inputs are remembered in `localStorage`.
 
 The interface uses English and Thai labels and supports light and dark themes. The live site is deployed at `https://workshop-svelte-half-and-half.vercel.app`.
 
 ## Features
 
 - **Split calculation** — computes the amount per person and rounds to two decimal places.
-- **PromptPay QR generation** — builds an MSISDN (mobile number) PromptPay payload with `promptparse` and renders it as a QR image with `uqr`.
+- **PromptPay QR generation** — builds a mobile-number PromptPay payload with `tool-promptpay` and renders it as a QR image with `qrcode`.
 - **Download** — export the QR code as **PNG** (512×512, rasterised via `<canvas>`) or **SVG**.
 - **Share** — uses the Web Share API to share the PNG file; falls back to a download when sharing is unavailable or fails.
 - **Dark / Light theme** — toggleable in the UI, remembered in `localStorage`, and applied before paint with an inline script in `app.html` to avoid a flash of the wrong theme (FOUC).
@@ -52,7 +52,7 @@ The interface uses English and Thai labels and supports light and dark themes. T
 | Build tool | [Vite 7](https://vitejs.dev) |
 | Language | TypeScript 5 |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com) (+ `@tailwindcss/forms`) |
-| QR / payment | [`promptparse`](https://www.npmjs.com/package/promptparse), [`uqr`](https://www.npmjs.com/package/uqr) |
+| QR / payment | [`tool-promptpay`](https://www.npmjs.com/package/tool-promptpay), [`qrcode`](https://www.npmjs.com/package/qrcode) |
 | Icons | [`lucide-svelte`](https://www.npmjs.com/package/lucide-svelte) |
 | Analytics | [`@vercel/speed-insights`](https://www.npmjs.com/package/@vercel/speed-insights) |
 | Adapter | [`@sveltejs/adapter-auto`](https://svelte.dev/docs/kit/adapter-auto) |

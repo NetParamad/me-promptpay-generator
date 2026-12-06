@@ -2,8 +2,8 @@
 	import GridBackground from '$lib/components/GridBackground.svelte';
 	import { onMount } from 'svelte';
 	import { scale } from 'svelte/transition';
-	import { anyId } from 'promptparse/generate';
-	import { renderSVG } from 'uqr';
+	import { generate } from 'tool-promptpay';
+	import QRCode from 'qrcode';
 	import { Moon, Sun, Wallet } from 'lucide-svelte';
 
 	const SITE_URL = 'https://workshop-svelte-half-and-half.vercel.app';
@@ -27,55 +27,53 @@
 	);
 	let canShowQr = $derived(isValidPhone && amountValid && personValid);
 
-	// Only build the payload when inputs are valid; anyId can throw on bad input.
-	let qrSvg = $derived.by(() => {
+	// Build the payload only when inputs are valid; generate can throw on bad input.
+	let qrPayload = $derived.by(() => {
 		if (!canShowQr) return '';
 		try {
-			return renderSVG(anyId({ type: 'MSISDN', target: cleanTarget, amount: amountPerPerson }));
+			return generate({ id: cleanTarget, amount: amountPerPerson });
 		} catch {
 			return '';
 		}
 	});
 
-	function svgToBase64(svg: string): string {
-		const bytes = new TextEncoder().encode(svg);
-		let binary = '';
-		for (const b of bytes) binary += String.fromCharCode(b);
-		return btoa(binary);
-	}
+	let qrDataUrl = $state('');
+	let qrSvg = $state('');
 
-	let qrImage = $derived(qrSvg ? svgToBase64(qrSvg) : '');
+	// QRCode rendering is async, so render into state whenever the payload changes.
+	$effect(() => {
+		const payload = qrPayload;
+		if (!payload) {
+			qrDataUrl = '';
+			qrSvg = '';
+			return;
+		}
 
-	function buildQrSvg(): string {
-		return renderSVG(anyId({ type: 'MSISDN', target: cleanTarget, amount: amountPerPerson }));
-	}
+		let cancelled = false;
 
-	function svgToPngBlob(svg: string): Promise<Blob | null> {
-		return new Promise((resolve) => {
-			const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8;' });
-			const url = URL.createObjectURL(svgBlob);
-			const img = new Image();
-			img.onload = () => {
-				URL.revokeObjectURL(url);
-				const canvas = document.createElement('canvas');
-				canvas.width = 512;
-				canvas.height = 512;
-				const ctx = canvas.getContext('2d');
-				if (!ctx) {
-					resolve(null);
-					return;
-				}
-				ctx.fillStyle = '#ffffff';
-				ctx.fillRect(0, 0, canvas.width, canvas.height);
-				ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-				canvas.toBlob((blob) => resolve(blob), 'image/png');
-			};
-			img.onerror = () => {
-				URL.revokeObjectURL(url);
-				resolve(null);
-			};
-			img.src = url;
-		});
+		(async () => {
+			try {
+				const [dataUrl, svg] = await Promise.all([
+					QRCode.toDataURL(payload, { width: 512, margin: 2 }),
+					QRCode.toString(payload, { type: 'svg', margin: 2 })
+				]);
+				if (cancelled) return;
+				qrDataUrl = dataUrl;
+				qrSvg = svg;
+			} catch {
+				if (cancelled) return;
+				qrDataUrl = '';
+				qrSvg = '';
+			}
+		})();
+
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
+		return (await fetch(dataUrl)).blob();
 	}
 
 	function triggerDownload(url: string, filename: string) {
@@ -129,32 +127,25 @@
 	}
 
 	function downloadSVG() {
-		if (!canShowQr) return;
-		try {
-			const svg = buildQrSvg();
-			const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8;' });
-			triggerDownload(URL.createObjectURL(blob), `promptpay-${cleanTarget}.svg`);
-		} catch {
-			// Invalid payload — nothing to download.
-		}
+		if (!qrSvg) return;
+		const blob = new Blob([qrSvg], { type: 'image/svg+xml;charset=utf-8;' });
+		triggerDownload(URL.createObjectURL(blob), `promptpay-${cleanTarget}.svg`);
 	}
 
 	async function downloadPNG() {
-		if (!canShowQr) return;
+		if (!qrDataUrl) return;
 		try {
-			const blob = await svgToPngBlob(buildQrSvg());
-			if (!blob) return;
+			const blob = await dataUrlToBlob(qrDataUrl);
 			triggerDownload(URL.createObjectURL(blob), `promptpay-${cleanTarget}.png`);
 		} catch {
-			// Invalid payload or canvas failure — nothing to download.
+			// Data URL decode failure — nothing to download.
 		}
 	}
 
 	async function shareQR() {
-		if (!canShowQr) return;
+		if (!qrDataUrl) return;
 		try {
-			const blob = await svgToPngBlob(buildQrSvg());
-			if (!blob) return;
+			const blob = await dataUrlToBlob(qrDataUrl);
 			const file = new File([blob], `promptpay-${cleanTarget}.png`, { type: 'image/png' });
 
 			if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -338,7 +329,7 @@
 				/>
 			</div>
 
-			{#if canShowQr && qrSvg}
+			{#if canShowQr && qrDataUrl}
 				<div
 					class="space-y-4 text-center"
 					in:scale={{ start: 0.95, duration: 200 }}
@@ -355,7 +346,7 @@
 							class="rounded-lg border border-zinc-300 bg-white p-3 shadow-sm dark:border-zinc-700"
 						>
 							<img
-								src={'data:image/svg+xml;base64,' + qrImage}
+								src={qrDataUrl}
 								alt={`PromptPay QR for phone ${cleanTarget}, amount ฿${amountPerPerson.toFixed(2)}`}
 								class="h-40 w-40"
 							/>

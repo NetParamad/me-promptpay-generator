@@ -27,14 +27,14 @@
 
 **Half & Half | PromptPay** เป็นเว็บแอปขนาดเล็กที่ทำงานฝั่งไคลเอนต์ทั้งหมด สร้างด้วย SvelteKit ผู้ใช้กรอกยอดเงินรวม จำนวนคน และเบอร์มือถือไทย ระบบจะหารยอดให้เท่ากันทุกคน (ปัดทศนิยม 2 ตำแหน่ง) แล้วสร้าง PromptPay QR Code ที่สแกนจ่ายยอดนั้นได้ทันที
 
-ข้อมูล QR ถูกสร้างในเบราว์เซอร์ด้วย [`promptparse`](https://www.npmjs.com/package/promptparse) (แบบ MSISDN หรือเบอร์มือถือ) แล้วเรนเดอร์เป็นภาพ SVG ด้วย [`uqr`](https://www.npmjs.com/package/uqr) ทั้งหมดนี้ทำในเครื่อง ไม่มีการต่อกับเซิร์ฟเวอร์ ค่าที่กรอกจะถูกจำไว้ใน `localStorage`
+ข้อมูล QR ถูกสร้างในเบราว์เซอร์ด้วย [`tool-promptpay`](https://www.npmjs.com/package/tool-promptpay) (PromptPay AnyID หรือเบอร์มือถือ) แล้วเรนเดอร์เป็นภาพ QR ด้วย [`qrcode`](https://www.npmjs.com/package/qrcode) (PNG data URL สำหรับแสดงผล, SVG สำหรับดาวน์โหลด) ทั้งหมดนี้ทำในเครื่อง ไม่มีการต่อกับเซิร์ฟเวอร์ ค่าที่กรอกจะถูกจำไว้ใน `localStorage`
 
 หน้าจอมีป้ายกำกับสองภาษา (อังกฤษ + ไทย) และรองรับธีมสว่าง/มืด ตัวเว็บที่ใช้งานจริงอยู่ที่ `https://workshop-svelte-half-and-half.vercel.app`
 
 ## ฟีเจอร์
 
 - **คำนวณยอดหาร** — คำนวณจำนวนเงินต่อคนและปัดทศนิยม 2 ตำแหน่ง
-- **สร้าง PromptPay QR** — สร้างข้อมูล PromptPay แบบ MSISDN (เบอร์มือถือ) ด้วย `promptparse` แล้วเรนเดอร์เป็น QR ด้วย `uqr`
+- **สร้าง PromptPay QR** — สร้างข้อมูล PromptPay (เบอร์มือถือ) ด้วย `tool-promptpay` แล้วเรนเดอร์เป็น QR ด้วย `qrcode`
 - **ดาวน์โหลด** — บันทึก QR เป็น **PNG** (ขนาด 512×512 เรนเดอร์ผ่าน `<canvas>`) หรือ **SVG**
 - **แชร์** — แชร์ไฟล์ PNG ผ่าน Web Share API และถ้าเครื่องไม่รองรับหรือแชร์ไม่สำเร็จ จะดาวน์โหลดให้แทน
 - **ธีมสว่าง/มืด** — สลับได้ในหน้าแอป จำค่าไว้ใน `localStorage` และตั้งค่าก่อนวาดหน้าจอด้วย inline script ใน `app.html` เพื่อกันไม่ให้เห็นธีมผิดก่อนโหลดเสร็จ (FOUC)
@@ -52,7 +52,7 @@
 | เครื่องมือ build | [Vite 7](https://vitejs.dev) |
 | ภาษา | TypeScript 5 |
 | ตกแต่ง | [Tailwind CSS 4](https://tailwindcss.com) (ร่วมกับ `@tailwindcss/forms`) |
-| QR / การชำระเงิน | [`promptparse`](https://www.npmjs.com/package/promptparse), [`uqr`](https://www.npmjs.com/package/uqr) |
+| QR / การชำระเงิน | [`tool-promptpay`](https://www.npmjs.com/package/tool-promptpay), [`qrcode`](https://www.npmjs.com/package/qrcode) |
 | ไอคอน | [`lucide-svelte`](https://www.npmjs.com/package/lucide-svelte) |
 | วิเคราะห์การใช้งาน | [`@vercel/speed-insights`](https://www.npmjs.com/package/@vercel/speed-insights) |
 | Adapter | [`@sveltejs/adapter-auto`](https://svelte.dev/docs/kit/adapter-auto) |
