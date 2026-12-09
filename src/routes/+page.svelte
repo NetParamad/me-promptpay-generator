@@ -1,12 +1,17 @@
 <script lang="ts">
 	import GridBackground from '$lib/components/GridBackground.svelte';
 	import { onMount } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import { scale } from 'svelte/transition';
 	import { generate } from 'tool-promptpay';
 	import QRCode from 'qrcode';
 	import { Moon, Sun, Wallet } from 'lucide-svelte';
 
 	const SITE_URL = 'https://workshop-svelte-half-and-half.vercel.app';
+	const YEAR = 2026;
+	// tool-promptpay caps the encoded amount at 9,999,999,999.99 THB.
+	const MAX_QR_AMOUNT = 9_999_999_999.99;
+	const thb = new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB' });
 
 	// Use strings for inputs to avoid number/text binding coercion issues.
 	let amountStr = $state('200');
@@ -25,7 +30,11 @@
 	let amountPerPerson = $derived(
 		amountValid && personValid ? Math.round((amount / person) * 100) / 100 : 0
 	);
-	let canShowQr = $derived(isValidPhone && amountValid && personValid);
+	// PromptPay cannot represent an amount below one satang; block instead of
+	// silently rendering no QR at all.
+	let tooSmall = $derived(amountValid && personValid && amountPerPerson < 0.01);
+	let tooLarge = $derived(amountValid && personValid && amountPerPerson > MAX_QR_AMOUNT);
+	let canShowQr = $derived(isValidPhone && amountValid && personValid && !tooSmall && !tooLarge);
 
 	// Build the payload only when inputs are valid; generate can throw on bad input.
 	let qrPayload = $derived.by(() => {
@@ -118,6 +127,9 @@
 
 	function applyTheme(value: 'light' | 'dark') {
 		document.documentElement.classList.toggle('dark', value === 'dark');
+		document
+			.querySelector('meta[name="theme-color"]')
+			?.setAttribute('content', value === 'dark' ? '#09090b' : '#fafafa');
 	}
 
 	function toggleTheme() {
@@ -191,7 +203,13 @@
 	/>
 	<meta property="og:type" content="website" />
 	<meta property="og:url" content="{SITE_URL}/" />
-	<meta property="og:image" content="{SITE_URL}/wallet.png" />
+	<meta property="og:site_name" content="Half & Half" />
+	<meta property="og:locale" content="th_TH" />
+	<meta property="og:image" content="{SITE_URL}/og.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content="Half & Half — คำนวณเงินต่อคนและสร้าง PromptPay QR" />
+	<link rel="canonical" href="{SITE_URL}/" />
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image" />
@@ -200,7 +218,7 @@
 		name="twitter:description"
 		content="คำนวณจำนวนเงินต่อคนและสร้าง PromptPay QR Code ดาวน์โหลด PNG/SVG"
 	/>
-	<meta name="twitter:image" content="{SITE_URL}/wallet.png" />
+	<meta name="twitter:image" content="{SITE_URL}/og.png" />
 
 	<!-- JSON-LD Structured Data -->
 	<script type="application/ld+json">
@@ -217,34 +235,37 @@
 </svelte:head>
 
 <main
-	class="relative flex min-h-screen items-center justify-center overflow-hidden bg-zinc-50 p-4 text-zinc-900 transition-colors duration-300 dark:bg-zinc-950 dark:text-zinc-100"
+	class="relative flex min-h-dvh items-center justify-center overflow-hidden bg-zinc-50 p-4 text-zinc-900 transition-colors duration-200 motion-reduce:transition-none dark:bg-zinc-950 dark:text-zinc-100"
 >
 	<GridBackground />
 	<div
-		class="relative z-10 w-full max-w-md rounded-xl border border-zinc-300 bg-white shadow-sm transition-colors duration-300 dark:border-zinc-800 dark:bg-zinc-900"
+		class="relative z-10 w-full max-w-md rounded-xl border border-zinc-300 bg-white shadow-sm transition-colors duration-200 motion-reduce:transition-none dark:border-zinc-800 dark:bg-zinc-900"
 	>
 		<div class="space-y-6 p-6">
-			<header class="flex items-center justify-between">
-				<div class="flex items-center gap-2">
-					<Wallet class="text-lg" aria-hidden="true" />
-					<h1 class="text-lg font-semibold tracking-tight uppercase" lang="en">Half & Half</h1>
+			<header class="flex items-center justify-between gap-2">
+				<div class="flex min-w-0 items-center gap-2">
+					<Wallet class="size-5 shrink-0" aria-hidden="true" />
+					<h1
+						class="text-base font-semibold tracking-tight whitespace-nowrap uppercase sm:text-lg"
+						lang="en"
+					>
+						Half &amp; Half
+					</h1>
 					<span
-						class="rounded-full border border-zinc-300 px-2 py-0.5 text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
+						class="hidden shrink-0 rounded-full border border-zinc-300 px-2 py-0.5 text-xs whitespace-nowrap text-zinc-500 min-[360px]:inline-flex dark:border-zinc-700 dark:text-zinc-400"
 					>
 						คนละครึ่ง
 					</span>
 				</div>
 
 				<button
+					type="button"
 					onclick={toggleTheme}
 					aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-					class="rounded-md border border-zinc-300 p-2 text-xs text-zinc-600 transition hover:bg-zinc-100 focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+					class="inline-flex size-11 shrink-0 items-center justify-center rounded-md border border-zinc-300 text-zinc-600 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transition-none dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 				>
-					{#if theme === 'dark'}
-						<Moon class="h-4 w-4" aria-hidden="true" />
-					{:else}
-						<Sun class="h-4 w-4" aria-hidden="true" />
-					{/if}
+					<Sun class="hidden h-4 w-4 dark:block" aria-hidden="true" />
+					<Moon class="h-4 w-4 dark:hidden" aria-hidden="true" />
 				</button>
 			</header>
 
@@ -265,11 +286,14 @@
 						amountStr = input.value.replace(/\D/g, '');
 						input.value = amountStr;
 					}}
-					class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:bg-zinc-800"
-					aria-label="Amount in Thai Baht"
+					aria-invalid={!amountValid}
+					aria-describedby={!amountValid ? 'amount-error' : undefined}
+					class="w-full rounded-md border border-zinc-400 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none aria-invalid:border-red-500 dark:border-zinc-600 dark:bg-zinc-800 dark:aria-invalid:border-red-400"
 				/>
 				{#if !amountValid}
-					<p class="text-xs text-red-500">กรุณาใส่จำนวนเงินมากกว่า 0</p>
+					<p id="amount-error" role="alert" class="text-xs text-red-600 dark:text-red-400">
+						กรุณาใส่จำนวนเงินมากกว่า 0
+					</p>
 				{/if}
 			</div>
 
@@ -290,24 +314,32 @@
 						personStr = input.value.replace(/\D/g, '');
 						input.value = personStr;
 					}}
-					class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:bg-zinc-800"
-					aria-label="Number of people"
+					aria-invalid={!personValid}
+					aria-describedby={!personValid ? 'people-error' : undefined}
+					class="w-full rounded-md border border-zinc-400 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none aria-invalid:border-red-500 dark:border-zinc-600 dark:bg-zinc-800 dark:aria-invalid:border-red-400"
 				/>
 				{#if !personValid}
-					<p class="text-xs text-red-500">กรุณาใส่จำนวนคนตั้งแต่ 1 ขึ้นไป</p>
+					<p id="people-error" role="alert" class="text-xs text-red-600 dark:text-red-400">
+						กรุณาใส่จำนวนคนตั้งแต่ 1 ขึ้นไป
+					</p>
 				{/if}
 			</div>
 
 			<!-- Phone -->
 			<div class="space-y-2">
-				<label for="phone" class="text-sm text-zinc-600 dark:text-zinc-300"
-					><span lang="en">PromptPay Phone</span></label
-				>
+				<label for="phone" class="text-sm text-zinc-600 dark:text-zinc-300">
+					<span lang="en">PromptPay Phone</span>
+				</label>
 				<div class="flex justify-between text-xs">
-					<span id="phone-help" class="text-zinc-600 dark:text-zinc-400"
-						>(ใส่เบอร์โทรศัพท์ 10 หลัก ขึ้นต้นด้วย 0)</span
+					<span id="phone-help" class="text-zinc-600 dark:text-zinc-400">
+						(ใส่เบอร์โทรศัพท์ 10 หลัก ขึ้นต้นด้วย 0)
+					</span>
+					<span
+						aria-hidden="true"
+						class={isValidPhone
+							? 'text-green-700 dark:text-green-400'
+							: 'text-zinc-600 dark:text-zinc-400'}
 					>
-					<span class={cleanTarget.length === 10 ? 'text-green-500' : 'text-zinc-600'}>
 						{cleanTarget.length}/10
 					</span>
 				</div>
@@ -315,6 +347,7 @@
 					id="phone"
 					type="tel"
 					inputmode="numeric"
+					autocomplete="tel"
 					pattern="[0-9]*"
 					maxlength={10}
 					value={target}
@@ -324,22 +357,47 @@
 						input.value = target;
 					}}
 					placeholder="08xxxxxxxx"
-					class="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:bg-zinc-800"
-					aria-describedby="phone-help"
+					class="w-full rounded-md border border-zinc-400 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 focus:outline-none aria-invalid:border-red-500 dark:border-zinc-600 dark:bg-zinc-800 dark:aria-invalid:border-red-400"
+					aria-invalid={cleanTarget.length === 10 && !isValidPhone}
+					aria-describedby="phone-help{cleanTarget.length === 10 && !isValidPhone
+						? ' phone-error'
+						: ''}"
 				/>
+				{#if cleanTarget.length === 10 && !isValidPhone}
+					<p id="phone-error" role="alert" class="text-xs text-red-600 dark:text-red-400">
+						เบอร์ PromptPay ต้องขึ้นต้นด้วย 0
+					</p>
+				{/if}
 			</div>
+
+			{#if tooSmall}
+				<p
+					role="status"
+					class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+				>
+					ยอดต่อคนต่ำกว่า ฿0.01 — เพิ่มจำนวนเงิน หรือลดจำนวนคน
+				</p>
+			{:else if tooLarge}
+				<p
+					role="status"
+					class="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+				>
+					ยอดต่อคนเกินขีดจำกัดของ PromptPay QR (สูงสุด 9,999,999,999.99 บาท)
+				</p>
+			{/if}
 
 			{#if canShowQr && qrDataUrl}
 				<div
 					class="space-y-4 text-center"
-					in:scale={{ start: 0.95, duration: 200 }}
-					aria-live="polite"
+					in:scale={prefersReducedMotion.current ? { duration: 0 } : { start: 0.95, duration: 200 }}
 				>
 					<p class="text-xs tracking-wide text-zinc-500 uppercase dark:text-zinc-300">
 						<span lang="en">Amount per person</span>
 						<span class="text-zinc-600 dark:text-zinc-400">(จำนวนเงินต่อคน)</span>
 					</p>
-					<p class="text-2xl font-bold">฿{amountPerPerson.toFixed(2)}</p>
+					<p class="text-xl font-bold tabular-nums min-[360px]:text-2xl" aria-live="polite">
+						{thb.format(amountPerPerson)}
+					</p>
 
 					<div class="flex justify-center">
 						<div
@@ -347,41 +405,49 @@
 						>
 							<img
 								src={qrDataUrl}
-								alt={`PromptPay QR for phone ${cleanTarget}, amount ฿${amountPerPerson.toFixed(2)}`}
-								class="h-40 w-40"
+								alt={`PromptPay QR for phone ${cleanTarget}, amount ${thb.format(amountPerPerson)}`}
+								class="size-48"
 							/>
 						</div>
 					</div>
 				</div>
 
-				<div class="flex justify-center gap-2">
+				<div class="flex flex-wrap justify-center gap-2">
 					<button
+						type="button"
 						onclick={downloadPNG}
 						aria-label="Download QR as PNG"
-						class="rounded-md border border-zinc-300 px-3 py-1 text-xs text-zinc-700 transition hover:bg-zinc-100 focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+						class="inline-flex min-h-11 items-center justify-center rounded-md bg-zinc-900 px-2.5 text-xs font-medium whitespace-nowrap text-white transition-colors hover:bg-zinc-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transition-none sm:min-h-9 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
 					>
-						Download PNG
+						<span lang="en">Download PNG</span>
 					</button>
 
 					<button
+						type="button"
 						onclick={downloadSVG}
 						aria-label="Download QR as SVG"
-						class="rounded-md border border-zinc-300 px-3 py-1 text-xs text-zinc-700 transition hover:bg-zinc-100 focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+						class="inline-flex min-h-11 items-center justify-center rounded-md border border-zinc-300 px-2.5 text-xs font-medium whitespace-nowrap text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transition-none sm:min-h-9 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 					>
-						Download SVG
+						<span lang="en">Download SVG</span>
 					</button>
 					<button
+						type="button"
 						onclick={shareQR}
 						aria-label="Share QR Code"
-						class="rounded-md border border-zinc-300 px-3 py-1 text-xs text-zinc-700 transition hover:bg-zinc-100 focus:outline focus:outline-2 focus:outline-blue-500 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+						class="inline-flex min-h-11 items-center justify-center rounded-md border border-zinc-300 px-2.5 text-xs font-medium whitespace-nowrap text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 motion-reduce:transition-none sm:min-h-9 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
 					>
-						Share QR
+						<span lang="en">Share QR</span>
 					</button>
 				</div>
 			{/if}
 
-			<footer>
-				<p class="text-center text-xs text-zinc-500">netpramad &copy; 2025 All rights reserved</p>
+			<footer class="space-y-1">
+				<p class="text-center text-xs text-zinc-500 dark:text-zinc-400">
+					ประมวลผลในเบราว์เซอร์ · ข้อมูลเก็บไว้ในเครื่องนี้
+				</p>
+				<p class="text-center text-xs text-zinc-500 dark:text-zinc-400">
+					<span lang="en">netpramad &copy; {YEAR} All rights reserved</span>
+				</p>
 			</footer>
 		</div>
 	</div>
