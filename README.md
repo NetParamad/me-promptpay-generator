@@ -46,19 +46,19 @@ The interface uses English and Thai labels and supports light and dark themes. T
 
 ## Tech stack
 
-| Area | Technology |
-| --- | --- |
-| Framework | [Svelte 5](https://svelte.dev) + [SvelteKit 2](https://svelte.dev/docs/kit) |
-| Build tool | [Vite 7](https://vitejs.dev) |
-| Language | TypeScript 5 |
-| Styling | [Tailwind CSS 4](https://tailwindcss.com) (+ `@tailwindcss/forms`) |
-| QR / payment | [`tool-promptpay`](https://www.npmjs.com/package/tool-promptpay), [`qrcode`](https://www.npmjs.com/package/qrcode) |
-| Icons | [`lucide-svelte`](https://www.npmjs.com/package/lucide-svelte) |
-| Analytics | [`@vercel/speed-insights`](https://www.npmjs.com/package/@vercel/speed-insights) |
-| Adapter | [`@sveltejs/adapter-auto`](https://svelte.dev/docs/kit/adapter-auto) |
-| Package manager | [pnpm](https://pnpm.io) (`pnpm-lock.yaml`) |
-| Lint / format | ESLint 9 (flat config) + Prettier 3 (with Svelte and Tailwind plugins) |
-| Type checking | `svelte-check` |
+| Area            | Technology                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Framework       | [Svelte 5](https://svelte.dev) + [SvelteKit 2](https://svelte.dev/docs/kit)                                        |
+| Build tool      | [Vite 7](https://vitejs.dev)                                                                                       |
+| Language        | TypeScript 5                                                                                                       |
+| Styling         | [Tailwind CSS 4](https://tailwindcss.com) (+ `@tailwindcss/forms`)                                                 |
+| QR / payment    | [`tool-promptpay`](https://www.npmjs.com/package/tool-promptpay), [`qrcode`](https://www.npmjs.com/package/qrcode) |
+| Icons           | [`lucide-svelte`](https://www.npmjs.com/package/lucide-svelte)                                                     |
+| Analytics       | [`@vercel/speed-insights`](https://www.npmjs.com/package/@vercel/speed-insights)                                   |
+| Adapter         | [`@sveltejs/adapter-auto`](https://svelte.dev/docs/kit/adapter-auto)                                               |
+| Package manager | [pnpm](https://pnpm.io) (`pnpm-lock.yaml`)                                                                         |
+| Lint / format   | ESLint 9 (flat config) + Prettier 3 (with Svelte and Tailwind plugins)                                             |
+| Type checking   | `svelte-check`                                                                                                     |
 
 ## Project structure
 
@@ -100,16 +100,16 @@ Open the URL printed by Vite. `pnpm build` produces a production build and `pnpm
 
 ### Scripts
 
-| Command | Description |
-| --- | --- |
-| `pnpm run dev` | Start the Vite dev server with hot reload |
-| `pnpm run build` | Produce a production build |
-| `pnpm run preview` | Preview the production build locally |
-| `pnpm run check` | Run `svelte-kit sync` and `svelte-check` |
-| `pnpm run check:watch` | Same as `check`, in watch mode |
-| `pnpm run lint` | Prettier check + ESLint across the project |
-| `pnpm run format` | Format the codebase with Prettier |
-| `pnpm run prepare` | `svelte-kit sync` (runs automatically on install) |
+| Command                | Description                                       |
+| ---------------------- | ------------------------------------------------- |
+| `pnpm run dev`         | Start the Vite dev server with hot reload         |
+| `pnpm run build`       | Produce a production build                        |
+| `pnpm run preview`     | Preview the production build locally              |
+| `pnpm run check`       | Run `svelte-kit sync` and `svelte-check`          |
+| `pnpm run check:watch` | Same as `check`, in watch mode                    |
+| `pnpm run lint`        | Prettier check + ESLint across the project        |
+| `pnpm run format`      | Format the codebase with Prettier                 |
+| `pnpm run prepare`     | `svelte-kit sync` (runs automatically on install) |
 
 ## Environment variables
 

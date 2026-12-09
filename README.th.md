@@ -46,19 +46,19 @@
 
 ## เทคโนโลยีที่ใช้
 
-| ส่วนงาน | เทคโนโลยี |
-| --- | --- |
-| เฟรมเวิร์ก | [Svelte 5](https://svelte.dev) + [SvelteKit 2](https://svelte.dev/docs/kit) |
-| เครื่องมือ build | [Vite 7](https://vitejs.dev) |
-| ภาษา | TypeScript 5 |
-| ตกแต่ง | [Tailwind CSS 4](https://tailwindcss.com) (ร่วมกับ `@tailwindcss/forms`) |
-| QR / การชำระเงิน | [`tool-promptpay`](https://www.npmjs.com/package/tool-promptpay), [`qrcode`](https://www.npmjs.com/package/qrcode) |
-| ไอคอน | [`lucide-svelte`](https://www.npmjs.com/package/lucide-svelte) |
-| วิเคราะห์การใช้งาน | [`@vercel/speed-insights`](https://www.npmjs.com/package/@vercel/speed-insights) |
-| Adapter | [`@sveltejs/adapter-auto`](https://svelte.dev/docs/kit/adapter-auto) |
-| ตัวจัดการแพ็กเกจ | [pnpm](https://pnpm.io) (`pnpm-lock.yaml`) |
-| Lint / จัดรูปแบบ | ESLint 9 (flat config) + Prettier 3 (พร้อมปลั๊กอิน Svelte และ Tailwind) |
-| ตรวจชนิดข้อมูล | `svelte-check` |
+| ส่วนงาน            | เทคโนโลยี                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| เฟรมเวิร์ก         | [Svelte 5](https://svelte.dev) + [SvelteKit 2](https://svelte.dev/docs/kit)                                        |
+| เครื่องมือ build   | [Vite 7](https://vitejs.dev)                                                                                       |
+| ภาษา               | TypeScript 5                                                                                                       |
+| ตกแต่ง             | [Tailwind CSS 4](https://tailwindcss.com) (ร่วมกับ `@tailwindcss/forms`)                                           |
+| QR / การชำระเงิน   | [`tool-promptpay`](https://www.npmjs.com/package/tool-promptpay), [`qrcode`](https://www.npmjs.com/package/qrcode) |
+| ไอคอน              | [`lucide-svelte`](https://www.npmjs.com/package/lucide-svelte)                                                     |
+| วิเคราะห์การใช้งาน | [`@vercel/speed-insights`](https://www.npmjs.com/package/@vercel/speed-insights)                                   |
+| Adapter            | [`@sveltejs/adapter-auto`](https://svelte.dev/docs/kit/adapter-auto)                                               |
+| ตัวจัดการแพ็กเกจ   | [pnpm](https://pnpm.io) (`pnpm-lock.yaml`)                                                                         |
+| Lint / จัดรูปแบบ   | ESLint 9 (flat config) + Prettier 3 (พร้อมปลั๊กอิน Svelte และ Tailwind)                                            |
+| ตรวจชนิดข้อมูล     | `svelte-check`                                                                                                     |
 
 ## โครงสร้างโปรเจกต์
 
@@ -100,16 +100,16 @@ pnpm dev
 
 ### คำสั่งสคริปต์
 
-| คำสั่ง | คำอธิบาย |
-| --- | --- |
-| `pnpm run dev` | เปิด dev server ของ Vite พร้อม hot reload |
-| `pnpm run build` | สร้าง build สำหรับ production |
-| `pnpm run preview` | ดูตัวอย่าง production build ในเครื่อง |
-| `pnpm run check` | รัน `svelte-kit sync` และ `svelte-check` |
-| `pnpm run check:watch` | เหมือน `check` แต่ทำงานแบบ watch |
-| `pnpm run lint` | ตรวจด้วย Prettier และ ESLint ทั่วโปรเจกต์ |
-| `pnpm run format` | จัดรูปแบบโค้ดทั้งโปรเจกต์ด้วย Prettier |
-| `pnpm run prepare` | `svelte-kit sync` (รันอัตโนมัติตอนติดตั้ง) |
+| คำสั่ง                 | คำอธิบาย                                   |
+| ---------------------- | ------------------------------------------ |
+| `pnpm run dev`         | เปิด dev server ของ Vite พร้อม hot reload  |
+| `pnpm run build`       | สร้าง build สำหรับ production              |
+| `pnpm run preview`     | ดูตัวอย่าง production build ในเครื่อง      |
+| `pnpm run check`       | รัน `svelte-kit sync` และ `svelte-check`   |
+| `pnpm run check:watch` | เหมือน `check` แต่ทำงานแบบ watch           |
+| `pnpm run lint`        | ตรวจด้วย Prettier และ ESLint ทั่วโปรเจกต์  |
+| `pnpm run format`      | จัดรูปแบบโค้ดทั้งโปรเจกต์ด้วย Prettier     |
+| `pnpm run prepare`     | `svelte-kit sync` (รันอัตโนมัติตอนติดตั้ง) |
 
 ## ตัวแปรสภาพแวดล้อม
 
