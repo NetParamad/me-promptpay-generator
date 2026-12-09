@@ -76,8 +76,8 @@ importers:
         specifier: ^4.1.17
         version: 4.2.1
       tool-promptpay:
-        specifier: ^0.1.3
-        version: 0.1.3
+        specifier: ^0.1.5
+        version: 0.1.5
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -1416,8 +1416,8 @@ packages:
     resolution: {integrity: sha512-j2Zq4NyQYG5XMST4cbs02Ak8iJUdxRM0XI5QyxXuZOzKOINmWurp3smXu3y5wDcJrptwpSjgXHzIQxR0omXljQ==}
     engines: {node: '>=12.0.0'}
 
-  tool-promptpay@0.1.3:
-    resolution: {integrity: sha512-aoK1Xybe0twoHi1pugR45tVpsLLts+0ZOKmiaeX/wG5rYcPKjBtSVGpWxn9NzY2H7Q5VrhShII+vhhqy9XPOtQ==}
+  tool-promptpay@0.1.5:
+    resolution: {integrity: sha512-mz+j0xjM6Fj9ufy3zyt1G7flxKwRIpB6SvyaryMwAm223PUGUrcpjvnFvEXnwgpj08H//GA8ow+3HXT3EpjfHQ==}
     engines: {node: '>=18'}
 
   totalist@3.0.1:
@@ -2655,7 +2655,7 @@ snapshots:
       fdir: 6.5.0(picomatch@4.0.3)
       picomatch: 4.0.3
 
-  tool-promptpay@0.1.3: {}
+  tool-promptpay@0.1.5: {}
 
   totalist@3.0.1: {}
 
